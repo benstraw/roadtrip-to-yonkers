@@ -1,0 +1,13 @@
+// Same Worker, deployed as one script with the pages built in (no assets
+// upload). Used by `npm run deploy:direct`. Keep name and routes in step with
+// wrangler.jsonc.
+{
+  "name": "road-trip-guide",
+  "main": "dist-worker/worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "road-to-yonkers.benstrawbridge.com", "custom_domain": true }
+  ]
+}

@@ -6,7 +6,8 @@
     "sync": "scripts/sync-guide.sh",
     "build": "node scripts/build.mjs",
     "check": "node scripts/check-links.mjs",
-    "preview": "npx --yes serve dist"
+    "preview": "npx --yes serve dist",
+    "deploy:direct": "npm run build && npm run check && node scripts/bundle-worker.mjs && npx wrangler@4 deploy -c wrangler.direct.jsonc"
   },
   "author": "",
   "license": "ISC",

@@ -47,3 +47,13 @@ Cloudflare Workers static assets (`wrangler.jsonc`), served at
 `road-to-yonkers.benstrawbridge.com` (a custom domain in the config; Cloudflare
 creates its DNS record and certificate on deploy). In Workers Builds set the
 build command to `npm run build` and the deploy command to `npx wrangler deploy`.
+
+### Direct deploy (no Workers Builds)
+
+`npm run deploy:direct` builds, checks, bundles every page into one Worker
+script (`scripts/bundle-worker.mjs`, config `wrangler.direct.jsonc`) and deploys
+it with only `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. It serves the
+same files and headers. Use it where the static-assets upload can't
+authenticate, such as a Claude cloud session whose proxy injects the API token.
+The live site was first deployed this way.
+
