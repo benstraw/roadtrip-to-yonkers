@@ -22,6 +22,8 @@ for (const file of walk(OUT).filter((f) => f.endsWith('.html'))) {
   }
   const text = html.replace(/<[^>]+>/g, ' ').replace(/href="[^"]*"/g, '');
   const leak = text.match(dateLeak);
+  const raw = text.match(/\]\([^)\n]+\)/);
+  if (raw) problems.push(`${path.relative(OUT, file)}: unrendered Markdown link: "${raw[0]}"`);
   if (leak) problems.push(`${path.relative(OUT, file)}: calendar date left in text: "${leak[0]}"`);
 }
 if (problems.length) {

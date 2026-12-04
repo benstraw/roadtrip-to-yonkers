@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { marked } from 'marked';
+import crypto from 'node:crypto';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const SRC = path.join(ROOT, 'guide');
@@ -32,10 +33,15 @@ function isoDay(iso) {
 
 function neutralizeDates(md) {
   // day-page file links first, so the ISO rule below doesn't touch them
-  md = md.replace(/days\/(\d{4}-\d{2}-\d{2})\.md/g, (m, iso) => {
+  // (both "../days/2026-12-05.md" and the same-folder "2026-12-05.md")
+  md = md.replace(/(\]\([^)\s]*?)(\d{4}-\d{2}-\d{2})\.md/g, (m, pre, iso) => {
     const n = isoDay(iso);
-    return n ? `days/day-${n}.md` : m;
+    return n ? `${pre}day-${n}.md` : m;
   });
+  // set link targets and bare URLs aside so dates inside them (ticket URLs
+  // like /show/2026-12-09-…) are left intact
+  const kept = [];
+  md = md.replace(/\]\([^)\s]+\)|<https?:[^>\s]+>|https?:\/\/[^\s)>\]]+/g, (m) => `\u0000${kept.push(m) - 1}\u0000`);
   // "# Day 2 · Saturday, December 5" -> "# Day 2 · Saturday"
   md = md.replace(new RegExp(`^# Day (\\d+) · ${WEEKDAY}, ${MONTH} \\d{1,2}$`, 'gm'), '# Day $1 · $2');
   // ranges: "December 4–15, 2026", "December 16, 2026–January 3, 2027"
@@ -67,7 +73,7 @@ function neutralizeDates(md) {
     .replace(/\| Day \/ date \|/g, '| Day |')
     .replace(/Dated itinerary/g, 'Itinerary')
     .replace(/^\*\*Days 1–12 · 12 days · /m, '**12 days · ');
-  return md;
+  return md.replace(/\u0000(\d+)\u0000/g, (m, i) => kept[Number(i)]);
 }
 
 // ---------- helpers ----------
@@ -133,6 +139,7 @@ function page({ title, body, rel, dayNum }) {
 <meta name="color-scheme" content="light dark">
 <title>${esc(docTitle)}</title>
 <link rel="stylesheet" href="${prefix}style.css">
+<script src="${prefix}offline.js" defer></script>
 </head>
 <body>
 <header class="site">
@@ -143,6 +150,7 @@ function page({ title, body, rel, dayNum }) {
 <main>
 ${body}
 </main>
+<footer class="site"><span id="offline-status"></span></footer>
 </body>
 </html>
 `;
@@ -246,5 +254,23 @@ fs.writeFileSync(path.join(OUT, '404.html'), page({
   title: 'Not found',
   rel: '404.html',
   body: '<h1>Page not found</h1><p><a href="/">Back to the guide</a></p>',
-}).replace(/href="(?!https?:|\/)/g, 'href="/'));
-console.log(`Built ${files.length} pages into dist/`);
+}).replace(/(href|src)="(?!https?:|\/)/g, '$1="/'));
+
+// ---------- offline: service worker that saves every page ----------
+const walk = (d) => fs.readdirSync(d, { withFileTypes: true })
+  .flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
+const assets = walk(OUT)
+  .map((f) => path.relative(OUT, f).split(path.sep).join('/'))
+  .filter((f) => !['_headers', 'robots.txt'].includes(f))
+  .sort();
+const hash = crypto.createHash('sha256');
+for (const f of assets) hash.update(f).update(fs.readFileSync(path.join(OUT, f)));
+const version = hash.digest('hex').slice(0, 12);
+assets.push('offline.js'); // written below; saved too so pages keep their status line offline
+const tpl = (name) => fs.readFileSync(path.join(ROOT, 'static', name), 'utf8')
+  .replace('__VERSION__', version)
+  .replace('__COUNT__', String(assets.length))
+  .replace('__ASSETS__', JSON.stringify(assets.map((f) => `/${f}`)));
+fs.writeFileSync(path.join(OUT, 'sw.js'), tpl('sw.js'));
+fs.writeFileSync(path.join(OUT, 'offline.js'), tpl('offline.js'));
+console.log(`Built ${files.length} pages into dist/ (offline cache ${version}, ${assets.length} files)`);

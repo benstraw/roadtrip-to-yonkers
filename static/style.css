@@ -138,3 +138,6 @@ td:first-child { min-width: 7rem; }
   header.site, .pager { display: none; }
   a { color: inherit; }
 }
+
+footer.site { max-width: 48rem; margin: 0 auto; padding: 0 1rem 2rem; color: var(--muted); font-size: 0.85rem; }
+@media print { footer.site { display: none; } }
