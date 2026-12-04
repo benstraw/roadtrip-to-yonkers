@@ -43,5 +43,7 @@ next visit with signal. Dates in URLs and link targets are never rewritten.
 
 ## Hosting
 
-Cloudflare Workers static assets (`wrangler.jsonc`). In Workers Builds set the
+Cloudflare Workers static assets (`wrangler.jsonc`), served at
+`road-to-yonkers.benstrawbridge.com` (a custom domain in the config; Cloudflare
+creates its DNS record and certificate on deploy). In Workers Builds set the
 build command to `npm run build` and the deploy command to `npx wrangler deploy`.

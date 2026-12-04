@@ -5,6 +5,10 @@
   // one public address only: no extra preview hostnames per upload
   "workers_dev": true,
   "preview_urls": false,
+  // Cloudflare creates the DNS record and certificate for this hostname
+  "routes": [
+    { "pattern": "road-to-yonkers.benstrawbridge.com", "custom_domain": true }
+  ],
   "assets": {
     "directory": "./dist",
     "not_found_handling": "404-page"
