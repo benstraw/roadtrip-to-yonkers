@@ -26,7 +26,10 @@ empty string means no button.
 - Calendar dates inside the trip window are rewritten as **Day 1–31** at build
   time (Day 1 = the first driving day). Day-page URLs are `/days/day-N`.
 - Hotel names and addresses are published, with map and directions links.
-- Every page is `noindex, nofollow` (meta tag and `X-Robots-Tag` header), sends no
+- Every page is `noindex, nofollow, noarchive, nosnippet, noimageindex` (meta tag
+  and `X-Robots-Tag` header). `robots.txt` lets only Google and Bing fetch pages,
+  so they see that rule; every other crawler (AI training, archives) is told to
+  stay out. Cloudflare preview URLs are off, so there's one address. Each page sends no
   referrer to the sites it links to, and loads nothing from other hosts (CSP
   `default-src 'none'`). No analytics.
 

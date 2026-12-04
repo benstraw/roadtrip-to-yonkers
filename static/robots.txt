@@ -1,2 +1,10 @@
-User-agent: *
+# Private guide, not for search.
+# Google and Bing may fetch pages only so they see the noindex rule on every
+# page (a blocked page can still be listed if linked from elsewhere).
+User-agent: Googlebot
+User-agent: Bingbot
 Allow: /
+
+# Everyone else, including AI-training and archive crawlers: stay out.
+User-agent: *
+Disallow: /
