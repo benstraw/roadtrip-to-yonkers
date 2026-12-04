@@ -1,0 +1,18 @@
+{
+  "name": "road-trip-guide",
+  "version": "1.0.0",
+  "description": "Static site for the LA to Yonkers road-trip guide",
+  "scripts": {
+    "sync": "scripts/sync-guide.sh",
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/check-links.mjs",
+    "preview": "npx --yes serve dist"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "marked": "^15.0.12"
+  },
+  "type": "module",
+  "private": true
+}
